@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jump! - 스페이스바 점프 게임</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    height: 100%;
+    background: #1e1f26;
+    color: #eee;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  h1 { font-size: 22px; letter-spacing: 2px; }
+  canvas {
+    width: 100%;
+    max-width: 800px;
+    aspect-ratio: 800 / 300;
+    background: #f7f7f2;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+  .help { font-size: 14px; color: #aaa; text-align: center; }
+  kbd {
+    background: #333;
+    border: 1px solid #555;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: inherit;
+    color: #fff;
+  }
+</style>
+</head>
+<body>
+  <h1>🦖 JUMP!</h1>
+  <canvas id="game" width="800" height="300"></canvas>
+  <p class="help"><kbd>Space</kbd> / <kbd>↑</kbd> / 클릭·터치로 점프 · 길게 누르면 더 높이 점프</p>
+
+<script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  const GROUND_Y = 250;
+
+  // 물리 상수 (px, 초 단위)
+  const GRAVITY = 2400;
+  const JUMP_V = -820;
+  const JUMP_CUT_V = -320;   // 키를 일찍 떼면 이 속도로 상승을 제한
+  const START_SPEED = 360;
+  const MAX_SPEED = 820;
+  const SPEED_UP = 12;       // 초당 속도 증가량
+
+  const HI_KEY = "jumpGameHighScore";
+
+  let state = "ready";       // ready | playing | over
+  let player, obstacles, clouds, groundOffset;
+  let speed, distance, spawnTimer, highScore, lastTime, overTime;
+
+  function loadHigh() {
+    try { return parseInt(localStorage.getItem(HI_KEY), 10) || 0; }
+    catch (e) { return 0; }
+  }
+  function saveHigh(v) {
+    try { localStorage.setItem(HI_KEY, String(v)); } catch (e) {}
+  }
+
+  function rand(min, max) { return Math.random() * (max - min) + min; }
+
+  function reset() {
+    player = { x: 80, y: GROUND_Y - 44, w: 40, h: 44, vy: 0, onGround: true };
+    obstacles = [];
+    clouds = [];
+    for (let i = 0; i < 4; i++) {
+      clouds.push({ x: rand(0, W), y: rand(30, 120), s: rand(0.7, 1.3) });
+    }
+    groundOffset = 0;
+    speed = START_SPEED;
+    distance = 0;
+    spawnTimer = 1.0;
+  }
+
+  function score() { return Math.floor(distance / 10); }
+
+  // ---------- 입력 ----------
+  function pressJump() {
+    if (state === "ready") {
+      state = "playing";
+      jump();
+    } else if (state === "playing") {
+      jump();
+    } else if (state === "over") {
+      // 게임 오버 직후 실수로 바로 재시작되지 않도록 잠깐 대기
+      if (performance.now() - overTime > 400) {
+        reset();
+        state = "playing";
+      }
+    }
+  }
+  function jump() {
+    if (player.onGround) {
+      player.vy = JUMP_V;
+      player.onGround = false;
+    }
+  }
+  function releaseJump() {
+    if (state === "playing" && player.vy < JUMP_CUT_V) {
+      player.vy = JUMP_CUT_V;
+    }
+  }
+
+  const JUMP_KEYS = ["Space", "ArrowUp", "KeyW"];
+  window.addEventListener("keydown", (e) => {
+    if (JUMP_KEYS.includes(e.code)) {
+      e.preventDefault();            // 스페이스바 스크롤 방지
+      if (!e.repeat) pressJump();
+    }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (JUMP_KEYS.includes(e.code)) {
+      e.preventDefault();
+      releaseJump();
+    }
+  });
+  canvas.addEventListener("pointerdown", (e) => { e.preventDefault(); pressJump(); });
+  window.addEventListener("pointerup", releaseJump);
+
+  // ---------- 업데이트 ----------
+  function spawnObstacle() {
+    const tall = Math.random() < 0.35;
+    const w = tall ? rand(22, 30) : rand(18, 34);
+    const h = tall ? rand(55, 68) : rand(30, 48);
+    obstacles.push({ x: W + 10, y: GROUND_Y - h, w, h });
+    // 가끔 두 개를 붙여서 생성
+    if (!tall && Math.random() < 0.25) {
+      const h2 = rand(28, 42);
+      obstacles.push({ x: W + 10 + w + 4, y: GROUND_Y - h2, w: rand(16, 24), h: h2 });
+    }
+  }
+
+  function hit(a, b) {
+    const m = 6; // 판정을 조금 너그럽게
+    return a.x + m < b.x + b.w &&
+           a.x + a.w - m > b.x &&
+           a.y + m < b.y + b.h &&
+           a.y + a.h - m > b.y;
+  }
+
+  function update(dt) {
+    // 구름은 항상 천천히 흐름
+    const cloudSpeed = state === "playing" ? speed * 0.15 : 20;
+    for (const c of clouds) {
+      c.x -= cloudSpeed * dt;
+      if (c.x < -80) { c.x = W + rand(0, 100); c.y = rand(30, 120); }
+    }
+
+    if (state !== "playing") return;
+
+    speed = Math.min(MAX_SPEED, speed + SPEED_UP * dt);
+    distance += speed * dt;
+    groundOffset = (groundOffset + speed * dt) % 40;
+
+    // 플레이어 물리
+    player.vy += GRAVITY * dt;
+    player.y += player.vy * dt;
+    if (player.y + player.h >= GROUND_Y) {
+      player.y = GROUND_Y - player.h;
+      player.vy = 0;
+      player.onGround = true;
+    }
+
+    // 장애물 생성
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnObstacle();
+      // 속도가 빨라질수록 간격(초)을 약간 줄이되, 최소 간격 보장
+      const minGap = Math.max(0.75, 1.0 - (speed - START_SPEED) / 2000);
+      spawnTimer = rand(minGap, minGap + 0.9);
+    }
+
+    // 장애물 이동 및 충돌
+    for (const o of obstacles) {
+      o.x -= speed * dt;
+      if (hit(player, o)) {
+        gameOver();
+        return;
+      }
+    }
+    obstacles = obstacles.filter(o => o.x + o.w > -20);
+  }
+
+  function gameOver() {
+    state = "over";
+    overTime = performance.now();
+    const s = score();
+    if (s > highScore) {
+      highScore = s;
+      saveHigh(highScore);
+    }
+  }
+
+  // ---------- 그리기 ----------
+  function drawCloud(c) {
+    ctx.fillStyle = "#e2e2dc";
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, 14 * c.s, 0, Math.PI * 2);
+    ctx.arc(c.x + 18 * c.s, c.y - 6 * c.s, 18 * c.s, 0, Math.PI * 2);
+    ctx.arc(c.x + 38 * c.s, c.y, 14 * c.s, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawPlayer() {
+    const p = player;
+    ctx.fillStyle = state === "over" ? "#c0392b" : "#3a3a3a";
+    // 몸통
+    ctx.fillRect(p.x, p.y + 10, p.w, p.h - 18);
+    // 머리
+    ctx.fillRect(p.x + 14, p.y, p.w - 14, 20);
+    // 눈
+    ctx.fillStyle = "#f7f7f2";
+    ctx.fillRect(p.x + p.w - 10, p.y + 5, 5, 5);
+    // 다리 (달리는 애니메이션)
+    ctx.fillStyle = state === "over" ? "#c0392b" : "#3a3a3a";
+    const legH = 8;
+    if (p.onGround && state === "playing") {
+      const step = Math.floor(distance / 30) % 2;
+      ctx.fillRect(p.x + 6, p.y + p.h - legH, 8, step ? legH : legH - 4);
+      ctx.fillRect(p.x + p.w - 16, p.y + p.h - legH, 8, step ? legH - 4 : legH);
+    } else {
+      ctx.fillRect(p.x + 6, p.y + p.h - legH, 8, legH);
+      ctx.fillRect(p.x + p.w - 16, p.y + p.h - legH, 8, legH);
+    }
+  }
+
+  function drawObstacle(o) {
+    ctx.fillStyle = "#2e7d32";
+    ctx.fillRect(o.x, o.y, o.w, o.h);
+    // 선인장 팔
+    if (o.h > 35) {
+      ctx.fillRect(o.x - 6, o.y + o.h * 0.35, 6, 6);
+      ctx.fillRect(o.x - 6, o.y + o.h * 0.2, 4, o.h * 0.2);
+      ctx.fillRect(o.x + o.w, o.y + o.h * 0.5, 6, 6);
+      ctx.fillRect(o.x + o.w + 2, o.y + o.h * 0.32, 4, o.h * 0.22);
+    }
+  }
+
+  function drawText(text, x, y, size, color, align = "center") {
+    ctx.fillStyle = color;
+    ctx.font = `bold ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    ctx.textAlign = align;
+    ctx.fillText(text, x, y);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    for (const c of clouds) drawCloud(c);
+
+    // 땅
+    ctx.fillStyle = "#555";
+    ctx.fillRect(0, GROUND_Y, W, 2);
+    ctx.fillStyle = "#aaa";
+    for (let x = -groundOffset; x < W; x += 40) {
+      ctx.fillRect(x, GROUND_Y + 12, 14, 2);
+      ctx.fillRect(x + 22, GROUND_Y + 24, 6, 2);
+    }
+
+    for (const o of obstacles) drawObstacle(o);
+    drawPlayer();
+
+    // 점수
+    const pad = (n) => String(n).padStart(5, "0");
+    drawText(`HI ${pad(highScore)}   ${pad(score())}`, W - 20, 32, 18, "#555", "right");
+
+    if (state === "ready") {
+      drawText("스페이스바를 눌러 시작", W / 2, 120, 26, "#333");
+      drawText("장애물을 점프로 피하세요!", W / 2, 152, 16, "#777");
+    } else if (state === "over") {
+      drawText("GAME OVER", W / 2, 115, 34, "#c0392b");
+      drawText(`점수 ${score()}`, W / 2, 148, 18, "#333");
+      drawText("스페이스바로 다시 시작", W / 2, 176, 16, "#777");
+    }
+  }
+
+  // ---------- 루프 ----------
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000 || 0); // 탭 전환 시 큰 점프 방지
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  highScore = loadHigh();
+  reset();
+  lastTime = performance.now();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
