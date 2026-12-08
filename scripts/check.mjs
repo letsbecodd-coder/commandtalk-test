@@ -33,7 +33,10 @@ for (const f of files.filter((f) => /\.(m?js)$/.test(f))) {
 for (const f of files.filter((f) => f.endsWith(".html"))) {
   const html = readFileSync(f, "utf8");
   for (const [, ref] of html.matchAll(/(?:src|href)="([^"#?:]+)"/g)) {
-    if (!existsSync(path.resolve(path.dirname(f), ref))) fail(`${rel(f)}가 없는 파일을 가리켜요: ${ref}`);
+    if (ref.startsWith("//")) continue; // 외부 주소는 아래 "외부 요청 금지"에서 걸러요
+    // "/kit/kit.css"처럼 /로 시작하면 저장소 맨 위 기준 (배포 주소와 같아요)
+    const target = ref.startsWith("/") ? path.join(root, ref) : path.resolve(path.dirname(f), ref);
+    if (!existsSync(target)) fail(`${rel(f)}가 없는 파일을 가리켜요: ${ref}`);
   }
 }
 
@@ -59,6 +62,8 @@ for (const e of existsSync(toolsDir) ? readdirSync(toolsDir, { withFileTypes: tr
     [/<meta\s+property="og:title"\s+content="[^"]+"/i, "og:title"],
     [/<meta\s+property="og:description"\s+content="[^"]+"/i, "og:description"],
     [/<meta\s+name="viewport"/i, "모바일 viewport"],
+    [/<link[^>]+href="\/kit\/kit\.css"/i, '디자인 키트 연결(<link rel="stylesheet" href="/kit/kit.css" />)'],
+    [/<script[^>]+src="\/kit\/kit\.js"/i, '기능 키트 연결(<script src="/kit/kit.js"></script>)'],
   ];
   for (const [re, label] of need) if (!re.test(html)) fail(`${name}/index.html에 ${label}이 없어요`);
 }
