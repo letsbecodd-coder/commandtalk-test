@@ -28,8 +28,8 @@
         <h2 class="card-title" id="in-title">
           얼마를 나눌까요?
           <span class="row" style="gap: 4px">
-            <button class="btn btn-ghost btn-sm" type="button" id="reset">초기화</button>
-            <button class="btn btn-soft btn-sm" type="button" id="example">예시 넣기</button>
+            <button class="btn btn-sm" type="button" id="reset">초기화</button>
+            <button class="btn btn-sm" type="button" id="example">예시 넣기</button>
           </span>
         </h2>
         <div class="field">
@@ -38,7 +38,7 @@
             <input id="total" data-money placeholder="0" autocomplete="off" />
             <span>원</span>
           </div>
-          <div class="chips" aria-label="빠른 금액">
+          <div class="chips even" aria-label="빠른 금액">
             <button class="chip" type="button" data-add="10000">+1만</button>
             <button class="chip" type="button" data-add="50000">+5만</button>
             <button class="chip" type="button" data-add="100000">+10만</button>
@@ -72,11 +72,13 @@
           <div class="stat"><div class="stat-label">모이는 돈</div><div class="stat-value" id="collected">–</div></div>
           <div class="stat"><div class="stat-label">남는 돈</div><div class="stat-value" id="left">–</div></div>
         </div>
-        <div class="btn-row" style="margin-top: 14px">
-          <button class="btn btn-primary" type="button" id="copy" disabled>안내 문구 복사</button>
-          <button class="btn" type="button" id="share" disabled>링크 공유</button>
+        <div class="actions" style="margin-top: 14px">
+          <button class="btn btn-primary btn-block" type="button" id="copy" disabled>안내 문구 복사</button>
+          <div class="btn-row">
+            <button class="btn btn-soft" type="button" id="share" disabled>링크 공유</button>
+            <button class="btn btn-soft" type="button" id="save" disabled>이 계산 저장</button>
+          </div>
         </div>
-        <button class="btn btn-soft btn-block" type="button" id="save" style="margin-top: 8px" disabled>이 계산 저장</button>
       </section>
 
       <section class="card" aria-labelledby="hist-title">
