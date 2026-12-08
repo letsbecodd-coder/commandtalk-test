@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>핸드메이드 판매가 계산기</title>
+<meta name="description" content="재료비·작업시간·시급·수수료%·배송비를 넣으면 손익분기 가격과 마진별 추천 판매가를 알려주는 참고용 계산기예요.">
+<meta property="og:title" content="핸드메이드 판매가 계산기">
+<meta property="og:description" content="재료비·시간·시급·수수료%·배송비를 넣으면 손익분기 가격과 마진별 추천 판매가를 바로 보여줘요. (참고용)">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>핸드메이드 판매가 계산기</h1>
+  <p class="howto">재료비·시간·수수료를 입력하면 손해 보지 않는 최소 가격과 마진별 추천가를 알려줘요.<br>배송비는 셀러가 부담해서 원가에 포함한다고 가정해요.</p>
+
+  <form id="f" novalidate>
+    <label>재료비 (원)<input id="material" type="number" inputmode="decimal" min="0" step="any"></label>
+    <label>작업시간 (시간)<input id="hours" type="number" inputmode="decimal" min="0" step="any"></label>
+    <label>시급 (원)<input id="wage" type="number" inputmode="decimal" min="0" step="any"></label>
+    <label>판매 수수료 (%)<input id="fee" type="number" inputmode="decimal" min="0" step="any">
+      <small>각 플랫폼 공식 안내에서 확인한 값을 입력하세요.</small></label>
+    <label>배송비 (원)<input id="ship" type="number" inputmode="decimal" min="0" step="any"></label>
+  </form>
+
+  <p id="msg" class="msg" role="alert"></p>
+
+  <section id="result" hidden>
+    <p class="cost">원가: <strong id="cost"></strong></p>
+    <table>
+      <thead><tr><th>구분</th><th>판매가</th><th>예상 이익</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <p class="notice">⚠️ 참고용 계산이며 실제 판매 결과를 보장하지 않아요. 부가세·세금 등은 포함되지 않았어요.</p>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
