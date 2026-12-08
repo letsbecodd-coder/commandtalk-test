@@ -1,0 +1,108 @@
+/* 핸드메이드 판매가 계산기 — 키트에 없는 것만 */
+:root {
+  --accent: #c4553a;
+}
+
+.fields-2 {
+  margin-top: 12px;
+  align-items: start;
+}
+.fields-2 + .field,
+.field + .fields-2 {
+  margin-top: 12px;
+}
+@media (max-width: 420px) {
+  .fields-2 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+.chips + .more,
+.field .chips {
+  margin-top: 4px;
+}
+.chip {
+  min-height: 44px;
+}
+
+.fee-save {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  align-items: center;
+}
+.fee-save input {
+  flex: 1;
+  min-width: 0;
+}
+.fee-save .btn {
+  flex: none;
+  min-height: 44px;
+}
+
+/* 추천가 구성 막대 */
+.stack-bar {
+  display: flex;
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.stack-bar > i {
+  display: block;
+  height: 100%;
+  transition: width 0.3s;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.legend .dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+.c0 { background: color-mix(in srgb, var(--accent) 100%, transparent); }
+.c1 { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.c2 { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.c3 { background: color-mix(in srgb, var(--text-3) 55%, transparent); }
+.c4 { background: color-mix(in srgb, var(--ok) 85%, transparent); }
+
+.table td.na {
+  color: var(--text-3);
+  text-align: right;
+}
+.table .sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.how {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.how b {
+  color: var(--text);
+}
