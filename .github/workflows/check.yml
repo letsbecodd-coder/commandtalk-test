@@ -1,0 +1,31 @@
+# 자동 검사: 어느 브랜치에 올라와도 문법·파일 연결·도구 기본 태그·외부 요청 검사 (비밀 값 안 씀)
+# AI 제작 PR(claude/issue-N 브랜치)은 도구 폴더 하나만 바꿨는지도 검사해요
+name: 자동 검사
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # 손으로 다시 돌릴 때
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 검사
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm run check
+      - name: AI 제작 범위 (도구 폴더 하나만)
+        if: github.event_name == 'pull_request' && (startsWith(github.head_ref, 'claude/issue-') || startsWith(github.head_ref, 'issue-'))
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/scope.mjs "$BASE"
