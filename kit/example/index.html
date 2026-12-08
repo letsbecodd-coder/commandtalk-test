@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>모임비 나누기 — 1/N 정산 계산기</title>
+    <meta name="description" content="모임 총액과 인원만 넣으면 1인당 금액, 먼저 낸 사람별 정산, 송금 안내 문구까지 바로 만들어 드려요." />
+    <meta property="og:title" content="모임비 나누기 — 1/N 정산 계산기" />
+    <meta property="og:description" content="총액·인원만 넣으면 1인당 금액과 송금 안내 문구를 바로 만들어요." />
+    <meta name="theme-color" content="#3182f6" />
+    <link rel="stylesheet" href="/kit/kit.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <div>
+          <span class="badge">예시 도구 · 디자인 키트</span>
+          <h1>모임비 나누기</h1>
+          <p>총액과 인원만 넣으면 1인당 금액과 송금 안내 문구를 바로 만들어 드려요.</p>
+        </div>
+        <div class="app-actions">
+          <button class="btn btn-icon" type="button" data-theme-toggle aria-label="화면 모드">🌓</button>
+        </div>
+      </header>
+
+      <section class="card" aria-labelledby="in-title">
+        <h2 class="card-title" id="in-title">
+          얼마를 나눌까요?
+          <span class="row" style="gap: 4px">
+            <button class="btn btn-ghost btn-sm" type="button" id="reset">초기화</button>
+            <button class="btn btn-soft btn-sm" type="button" id="example">예시 넣기</button>
+          </span>
+        </h2>
+        <div class="field">
+          <label for="total">총 금액</label>
+          <div class="affix">
+            <input id="total" data-money placeholder="0" autocomplete="off" />
+            <span>원</span>
+          </div>
+          <div class="chips" aria-label="빠른 금액">
+            <button class="chip" type="button" data-add="10000">+1만</button>
+            <button class="chip" type="button" data-add="50000">+5만</button>
+            <button class="chip" type="button" data-add="100000">+10만</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="people">인원</label>
+          <div class="affix">
+            <input id="people" data-money placeholder="0" autocomplete="off" />
+            <span>명</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="round-label">끝자리 처리</span>
+          <div class="seg" role="radiogroup" aria-labelledby="round-label">
+            <input type="radio" name="round" id="r1" value="1" checked /><label for="r1">1원</label>
+            <input type="radio" name="round" id="r100" value="100" /><label for="r100">100원</label>
+            <input type="radio" name="round" id="r1000" value="1000" /><label for="r1000">1,000원</label>
+          </div>
+          <span class="hint">올림으로 계산하고, 남는 돈은 아래에 따로 보여 드려요.</span>
+        </div>
+        <p class="error" id="err" role="alert" hidden></p>
+      </section>
+
+      <section class="result" aria-live="polite">
+        <div class="result-label">한 사람당</div>
+        <div class="result-value" id="each">–</div>
+        <div class="result-sub" id="each-sub">총액과 인원을 넣어 주세요</div>
+        <hr class="divider" />
+        <div class="stats">
+          <div class="stat"><div class="stat-label">모이는 돈</div><div class="stat-value" id="collected">–</div></div>
+          <div class="stat"><div class="stat-label">남는 돈</div><div class="stat-value" id="left">–</div></div>
+        </div>
+        <div class="btn-row" style="margin-top: 14px">
+          <button class="btn btn-primary" type="button" id="copy" disabled>안내 문구 복사</button>
+          <button class="btn" type="button" id="share" disabled>링크 공유</button>
+        </div>
+        <button class="btn btn-soft btn-block" type="button" id="save" style="margin-top: 8px" disabled>이 계산 저장</button>
+      </section>
+
+      <section class="card" aria-labelledby="hist-title">
+        <h2 class="card-title" id="hist-title">
+          최근 계산 <small>이 기기에만 저장돼요</small>
+        </h2>
+        <ul class="list" id="history"></ul>
+        <details class="more" style="margin-top: 12px">
+          <summary>기록 옮기기·지우기</summary>
+          <div class="btn-row" style="margin-top: 10px">
+            <button class="btn btn-sm" type="button" id="export">내보내기</button>
+            <button class="btn btn-sm" type="button" id="import">가져오기</button>
+            <button class="btn btn-sm btn-ghost" type="button" id="clear">모두 지우기</button>
+          </div>
+          <p class="hint" style="margin-top: 8px">기기를 바꾸면 기록이 사라져요. 내보내기 파일로 옮길 수 있어요.</p>
+        </details>
+      </section>
+
+      <footer class="footer">
+        계산 결과는 참고용이에요. 입력한 내용은 서버로 보내지 않고 이 기기에만 저장돼요.
+      </footer>
+    </main>
+    <script src="/kit/kit.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -33,7 +33,10 @@ for (const f of files.filter((f) => /\.(m?js)$/.test(f))) {
 for (const f of files.filter((f) => f.endsWith(".html"))) {
   const html = readFileSync(f, "utf8");
   for (const [, ref] of html.matchAll(/(?:src|href)="([^"#?:]+)"/g)) {
-    if (!existsSync(path.resolve(path.dirname(f), ref))) fail(`${rel(f)}가 없는 파일을 가리켜요: ${ref}`);
+    if (ref.startsWith("//")) continue; // 외부 주소는 아래 "외부 요청 금지"에서 걸러요
+    // "/kit/kit.css"처럼 /로 시작하면 저장소 맨 위 기준 (배포 주소와 같아요)
+    const target = ref.startsWith("/") ? path.join(root, ref) : path.resolve(path.dirname(f), ref);
+    if (!existsSync(target)) fail(`${rel(f)}가 없는 파일을 가리켜요: ${ref}`);
   }
 }
 
@@ -59,6 +62,8 @@ for (const e of existsSync(toolsDir) ? readdirSync(toolsDir, { withFileTypes: tr
     [/<meta\s+property="og:title"\s+content="[^"]+"/i, "og:title"],
     [/<meta\s+property="og:description"\s+content="[^"]+"/i, "og:description"],
     [/<meta\s+name="viewport"/i, "모바일 viewport"],
+    [/<link[^>]+href="\/kit\/kit\.css"/i, '디자인 키트 연결(<link rel="stylesheet" href="/kit/kit.css" />)'],
+    [/<script[^>]+src="\/kit\/kit\.js"/i, '기능 키트 연결(<script src="/kit/kit.js"></script>)'],
   ];
   for (const [re, label] of need) if (!re.test(html)) fail(`${name}/index.html에 ${label}이 없어요`);
 }
@@ -73,6 +78,11 @@ for (const f of files.filter((f) => /^tools\//.test(rel(f)) && /\.(html|m?js|css
     fail(`${rel(f)}: 외부 서버 요청(fetch 등)은 못 써요`);
   if (/<form[^>]+action="(https?:)?\/\//i.test(text)) fail(`${rel(f)}: 외부로 보내는 폼은 못 써요`);
   if (/type="(email|tel)"/i.test(text)) fail(`${rel(f)}: 이메일·전화번호 입력칸은 못 써요 (개인정보)`);
+  // 생략 금지: 만들다 만 흔적
+  const lazy = text.match(
+    /\b(TODO|FIXME|TBD)\b|(나머지|이하|추가|기타)\s*(로직|코드|기능|부분|처리)?\s*(은|는|도)?\s*(구현|작성)\s*(예정|필요|하세요|해\s*주세요)?|구현\s*(예정|필요)|(\.\.\.|…)\s*(생략|중략)|(생략|중략)\s*(\.\.\.|…|\))|\/\/\s*(\.\.\.|…)\s*$|placeholder\s+(logic|code|implementation)|rest of (the )?(code|logic)/im,
+  );
+  if (lazy) fail(`${rel(f)}: 만들다 만 흔적이 있어요 ("${lazy[0].trim()}"). 생략 없이 끝까지 구현해 주세요`);
 }
 
 console.log(failed ? `\n${failed}개 문제` : "✅ 검사 통과");
