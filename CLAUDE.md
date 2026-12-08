@@ -38,6 +38,7 @@ CommandTalk에서 대표님이 승인한 아이디어를 웹 도구로 만드는
 - 순수 HTML·CSS·자바스크립트만. 외부 라이브러리·CDN·폰트·빌드 도구·외부 서버 요청(fetch 등)은 쓰지 않아요.
 - 화면 글자는 친근한 한국어 존댓말(해요체). 개발 용어(API, 로컬스토리지 등)는 화면에 쓰지 않아요.
 - `index.html`에 `<title>`, 설명 메타 태그(description), og:title·og:description, viewport를 넣어요.
+- 공유 미리보기 그림은 `<meta property="og:image" content="https://commandtalk-test.vercel.app/kit/og.png" />`, 도구 색은 `<meta name="theme-color" content="(--accent와 같은 색)" />`로 넣어요 (첫 화면 목록 카드에 이 색이 쓰여요). `<title>`은 "도구 이름 — 한 줄 설명" 형태로.
 - 사용자가 넣은 글은 `textContent`로 넣어요 (`innerHTML`에 사용자 입력 금지).
 - **생략 금지**: "나머지 로직 구현", TODO, "...생략" 같은 미완성 흔적 없이 모든 버튼·입력·예외(빈 값, 0, 음수, 너무 큰 값, 붙여 넣은 쉼표·공백)가 실제로 동작해야 해요. 자동 검사가 흔적을 잡아요.
 - 이메일·전화번호 같은 개인정보를 모으는 기능은 만들지 않아요.

@@ -365,7 +365,23 @@
     if (document.readyState !== "loading") fn();
     else document.addEventListener("DOMContentLoaded", fn);
   }
+  /** 방문 수 세기: Vercel 방문 통계 (쿠키·개인정보 없이 페이지 방문 수만). 배포 주소에서만, 같은 사이트 안 주소라 외부 요청이 아니에요 */
+  function analytics() {
+    if (!/\.vercel\.app$/.test(location.hostname) || document.querySelector("script[data-kit-insights]")) return;
+    window.va =
+      window.va ||
+      function () {
+        (window.vaq = window.vaq || []).push(arguments);
+      };
+    const s = document.createElement("script");
+    s.defer = true;
+    s.src = "/_vercel/insights/script.js";
+    s.dataset.kitInsights = "1";
+    document.head.appendChild(s);
+  }
+
   ready(() => {
+    analytics();
     initTheme();
     moneyInputs();
     tabs();
