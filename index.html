@@ -2,18 +2,105 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>🏭 도구 공장</title>
-    <meta name="description" content="CommandTalk에서 만든 작은 웹 도구 모음이에요." />
-    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>도구 공장 — 바로 쓰는 작은 웹 도구 모음</title>
+    <meta name="description" content="설치·가입 없이 바로 쓰는 계산기·생성기 같은 작은 웹 도구 모음이에요." />
+    <meta property="og:title" content="도구 공장 — 바로 쓰는 작은 웹 도구 모음" />
+    <meta property="og:description" content="설치·가입 없이 바로 쓰는 작은 웹 도구 모음이에요." />
+    <meta property="og:image" content="https://commandtalk-test.vercel.app/kit/og.png" />
+    <meta name="theme-color" content="#3182f6" />
+    <link rel="stylesheet" href="/kit/kit.css" />
     <style>
-      body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.6; color: #222; }
-      code { background: #f2f2f2; padding: 0.1rem 0.35rem; border-radius: 0.3rem; }
+      .tool-list {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      .tool {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        border-radius: var(--radius);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        color: inherit;
+        text-decoration: none;
+        transition: transform 0.08s;
+      }
+      .tool:active {
+        transform: scale(0.99);
+      }
+      .tool-icon {
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+        font-weight: 800;
+        color: #fff;
+        background: var(--tool-accent, var(--accent));
+      }
+      .tool-body {
+        min-width: 0;
+        flex: 1;
+        display: grid;
+      }
+      .tool-name {
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+      }
+      .tool-desc {
+        margin-top: 2px;
+        font-size: 13px;
+        color: var(--text-2);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .tool-go {
+        flex-shrink: 0;
+        color: var(--text-3);
+        font-size: 22px;
+      }
     </style>
   </head>
   <body>
-    <h1>🏭 도구 공장</h1>
-    <p>CommandTalk에서 만든 작은 웹 도구들이 모여 있어요.</p>
-    <p>각 도구는 <code>/tools/도구이름/</code> 주소에서 열려요.</p>
+    <main class="app">
+      <header class="app-header">
+        <div>
+          <span class="badge">설치·가입 없이 바로</span>
+          <h1>도구 공장</h1>
+          <p>일하다 귀찮은 순간에 바로 꺼내 쓰는 작은 웹 도구들이에요.</p>
+        </div>
+        <div class="app-actions">
+          <button class="btn btn-icon" type="button" data-theme-toggle aria-label="화면 모드">🌓</button>
+        </div>
+      </header>
+
+      <section aria-labelledby="list-title">
+        <h2 class="card-title" id="list-title" style="padding: 0 4px">
+          도구 목록
+          <small id="count"></small>
+        </h2>
+        <ul class="tool-list" id="tools">
+          <li class="empty"><b>⏳</b>도구를 불러오는 중이에요</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        모든 도구는 입력한 내용을 서버로 보내지 않고 이 기기에만 저장해요.<br />
+        계산 결과는 참고용이에요.
+      </footer>
+    </main>
+    <script src="/kit/kit.js"></script>
+    <script src="/home.js"></script>
   </body>
 </html>
