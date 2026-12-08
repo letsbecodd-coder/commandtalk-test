@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>셀러 CS 답변 문구 생성기</title>
+<meta name="description" content="배송·교환·환불 문의 유형과 상황을 체크하면 정중한 답변 문구가 만들어져요. 복사해서 바로 쓰세요.">
+<meta property="og:title" content="셀러 CS 답변 문구 생성기">
+<meta property="og:description" content="문의 유형과 상황을 체크하면 정중한 답변 문구를 만들고 한 번에 복사해요.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <h1>셀러 CS 답변 문구 생성기</h1>
+  <p class="howto">문의 유형을 고르고 상황을 체크하면 답변 문구가 만들어져요. 복사해서 필요한 부분만 고쳐 쓰세요.</p>
+
+  <section>
+    <h2>1. 문의 유형</h2>
+    <div id="types" class="types" role="radiogroup" aria-label="문의 유형"></div>
+  </section>
+
+  <section>
+    <h2>2. 상황 체크</h2>
+    <div id="situations" class="situations"></div>
+  </section>
+
+  <section>
+    <h2>3. 선택 입력 <small>(비워도 돼요 · 저장되지 않아요)</small></h2>
+    <div class="fields">
+      <label>고객명 <input id="customer" type="text" autocomplete="off" placeholder="예: 김민지"></label>
+      <label>상품명 <input id="product" type="text" autocomplete="off" placeholder="예: 린넨 셔츠"></label>
+      <label>처리 예정일 <input id="date" type="text" autocomplete="off" placeholder="예: 5월 3일"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. 답변 문구 <small>(직접 고칠 수 있어요)</small></h2>
+    <textarea id="output" rows="12" aria-label="생성된 답변 문구"></textarea>
+    <button id="copy" type="button">복사하기</button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </section>
+
+  <p class="disclaimer">이 문구는 참고용 예시이며 법적 효력이 있는 안내가 아닙니다. 실제 환불·교환 조건은 각 판매처 정책과 관련 법령을 확인하세요.</p>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

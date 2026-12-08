@@ -1,0 +1,20 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f8;color:#222;font:16px/1.6 -apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.4rem;margin:0 0 8px}
+h2{font-size:1rem;margin:0 0 8px}
+h2 small{font-weight:400;color:#777}
+section{background:#fff;border-radius:12px;padding:16px;margin:12px 0}
+.howto{color:#444;margin:0 0 12px}
+.types{display:flex;gap:8px;flex-wrap:wrap}
+.types button{flex:1;min-width:80px;padding:10px;border:1px solid #ccd;border-radius:8px;background:#fff;font:inherit;cursor:pointer}
+.types button[aria-checked="true"]{background:#2d5bff;color:#fff;border-color:#2d5bff}
+.situations label{display:block;padding:8px 4px;cursor:pointer}
+.situations input{margin-right:8px;transform:scale(1.2)}
+.fields{display:grid;gap:10px}
+.fields label{display:grid;gap:4px;font-size:.9rem}
+input[type=text],textarea{width:100%;padding:10px;border:1px solid #ccd;border-radius:8px;font:inherit}
+textarea{resize:vertical}
+#copy{margin-top:10px;padding:12px 20px;border:0;border-radius:8px;background:#2d5bff;color:#fff;font:inherit;cursor:pointer}
+#status{margin-left:10px;color:#1a7f37}
+.disclaimer{font-size:.85rem;color:#666}
