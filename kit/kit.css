@@ -215,7 +215,8 @@ a {
 .affix {
   position: relative;
 }
-.affix > input {
+.affix > input,
+.app .affix > input {
   padding-right: 44px;
   text-align: right;
   font-variant-numeric: tabular-nums;

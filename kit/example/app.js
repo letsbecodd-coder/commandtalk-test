@@ -1,7 +1,7 @@
 // 예시 도구: 모임비 나누기 — 디자인·기능 키트(Kit) 쓰는 법을 보여 줘요
 (function () {
   "use strict";
-  const { $, $$, parseNum, num, won, toast, copy, share, state, store, text, pop, timeAgo } = window.Kit;
+  const { $, $$, parseNum, num, won, toast, copy, share, state, store, draft, text, pop, timeAgo } = window.Kit;
 
   const box = store("example-split", { max: 20 });
   const els = {
@@ -18,12 +18,18 @@
     history: $("#history"),
   };
 
-  // 링크로 들어왔으면 그 값으로 시작
-  const init = state.read({ total: NaN, people: NaN, round: 1 });
-  if (Number.isFinite(init.total)) els.total.value = num(init.total);
-  if (Number.isFinite(init.people)) els.people.value = num(init.people);
-  const r = $(`input[name="round"][value="${init.round}"]`);
-  if (r) r.checked = true;
+  function fill(v) {
+    els.total.value = Number.isFinite(v.total) ? num(v.total) : "";
+    els.people.value = Number.isFinite(v.people) ? num(v.people) : "";
+    const r = $(`input[name="round"][value="${v.round}"]`) || $("#r1");
+    r.checked = true;
+  }
+
+  // 링크로 들어왔으면 그 값으로 시작, 아니면 쓰다 만 입력을 복원
+  const fromLink = state.read({ total: NaN, people: NaN, round: 1 });
+  const hasLink = Number.isFinite(fromLink.total) || Number.isFinite(fromLink.people);
+  if (hasLink) fill(fromLink);
+  const autosave = draft("example-split", { read: () => read(), apply: fill, restore: !hasLink });
 
   let current = null;
 
@@ -52,6 +58,7 @@
     [els.total, els.people].forEach((el) => el.removeAttribute("aria-invalid"));
     if (problem) (Number.isFinite(v.total) && v.total > 0 ? els.people : els.total).setAttribute("aria-invalid", "true");
 
+    autosave.save();
     if (problem !== null) {
       current = null;
       text(els.each, "–");
@@ -75,6 +82,18 @@
     text(els.left, won(collected - v.total));
     [els.copy, els.share, els.save].forEach((b) => (b.disabled = false));
     state.write({ total: v.total, people: v.people, round: v.round });
+  }
+
+  function reset() {
+    fill({ total: NaN, people: NaN, round: 1 });
+    autosave.clear();
+    try {
+      history.replaceState(null, "", location.pathname);
+    } catch {
+      /* 무시 */
+    }
+    render();
+    els.total.focus();
   }
 
   function message(c) {
@@ -138,10 +157,9 @@
       render();
     }),
   );
+  $("#reset").addEventListener("click", reset);
   $("#example").addEventListener("click", () => {
-    els.total.value = num(187000);
-    els.people.value = "6";
-    $("#r1000").checked = true;
+    fill({ total: 187000, people: 6, round: 1000 });
     render();
     toast("예시 값을 넣었어요");
   });

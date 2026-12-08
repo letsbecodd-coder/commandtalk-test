@@ -78,6 +78,11 @@ for (const f of files.filter((f) => /^tools\//.test(rel(f)) && /\.(html|m?js|css
     fail(`${rel(f)}: 외부 서버 요청(fetch 등)은 못 써요`);
   if (/<form[^>]+action="(https?:)?\/\//i.test(text)) fail(`${rel(f)}: 외부로 보내는 폼은 못 써요`);
   if (/type="(email|tel)"/i.test(text)) fail(`${rel(f)}: 이메일·전화번호 입력칸은 못 써요 (개인정보)`);
+  // 생략 금지: 만들다 만 흔적
+  const lazy = text.match(
+    /\b(TODO|FIXME|TBD)\b|(나머지|이하|추가|기타)\s*(로직|코드|기능|부분|처리)?\s*(은|는|도)?\s*(구현|작성)\s*(예정|필요|하세요|해\s*주세요)?|구현\s*(예정|필요)|(\.\.\.|…)\s*(생략|중략)|(생략|중략)\s*(\.\.\.|…|\))|\/\/\s*(\.\.\.|…)\s*$|placeholder\s+(logic|code|implementation)|rest of (the )?(code|logic)/im,
+  );
+  if (lazy) fail(`${rel(f)}: 만들다 만 흔적이 있어요 ("${lazy[0].trim()}"). 생략 없이 끝까지 구현해 주세요`);
 }
 
 console.log(failed ? `\n${failed}개 문제` : "✅ 검사 통과");

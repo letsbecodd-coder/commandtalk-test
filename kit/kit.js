@@ -241,6 +241,40 @@
     };
   }
 
+  /**
+   * 쓰다 만 입력 자동 저장 (새로고침·앱을 닫았다 열어도 그대로)
+   * const draft = Kit.draft("cs-reply", { read: () => ({...지금 입력값}), apply: (v) => {...입력칸에 다시 넣기} });
+   * 입력이 바뀔 때마다 draft.save(), 초기화 때 draft.clear(). 링크로 들어온 값이 있으면 그걸 먼저 써요(restore: false).
+   */
+  function draft(name, { read, apply, restore = true, version = 1 }) {
+    const key = `tool:${name}:draft`;
+    if (restore) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(key) || "null");
+        if (saved && saved.schemaVersion === version && saved.value && typeof saved.value === "object") apply(saved.value);
+      } catch {
+        /* 무시 */
+      }
+    }
+    const save = debounce(() => {
+      try {
+        localStorage.setItem(key, JSON.stringify({ schemaVersion: version, savedAt: Date.now(), value: read() }));
+      } catch {
+        /* 저장 공간이 없으면 조용히 넘어가요 */
+      }
+    }, 300);
+    return {
+      save,
+      clear() {
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          /* 무시 */
+        }
+      },
+    };
+  }
+
   function download(filename, text, type = "text/plain") {
     const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
     const a = document.createElement("a");
@@ -337,5 +371,5 @@
     tabs();
   });
 
-  window.Kit = Object.freeze({ $, $$, parseNum, num, won, wonKo, pct, moneyInputs, toast, copy, share, state, store, download, text, pop, debounce, timeAgo, tabs });
+  window.Kit = Object.freeze({ $, $$, parseNum, num, won, wonKo, pct, moneyInputs, toast, copy, share, state, store, draft, download, text, pop, debounce, timeAgo, tabs });
 })();
