@@ -218,7 +218,7 @@ a {
 .affix > input,
 .app .affix > input {
   padding-right: 44px;
-  text-align: right;
+  text-align: left; /* 라벨과 같은 왼쪽 줄에 맞춰요 (단위는 오른쪽 끝) */
   font-variant-numeric: tabular-nums;
 }
 .affix > span {
@@ -282,6 +282,17 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+/* 칩을 같은 너비로 꽉 채우기 (빠른 금액·프리셋 2~4개일 때): <div class="chips even"> */
+.chips.even {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+}
+.chips.even .chip {
+  justify-content: center;
+  padding-left: 6px;
+  padding-right: 6px;
 }
 .chip {
   display: inline-flex;
@@ -367,7 +378,13 @@ a {
   gap: 8px;
 }
 .btn-row > .btn {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* 버튼 묶음: 위에 대표 버튼 하나(넓게) + 아래 같은 크기 보조 버튼들 */
+.actions {
+  display: grid;
+  gap: 8px;
 }
 
 /* ── 결과 ───────────────────────── */

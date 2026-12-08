@@ -17,6 +17,7 @@ CommandTalk에서 대표님이 승인한 아이디어를 웹 도구로 만드는
 - `index.html`에 `<link rel="stylesheet" href="/kit/kit.css" />`와 `<script src="/kit/kit.js"></script>`(도구 스크립트보다 먼저)를 꼭 넣어요.
 - 화면 뼈대는 키트 클래스를 써요: `.app` › `.app-header`(제목·한 줄 설명·🌓 버튼 `data-theme-toggle`) › `.card`(입력) › `.result`(핵심 결과를 크게) › `.card`(기록) › `.footer`.
 - 색은 도구 성격에 맞게 `:root { --accent: … }` **하나만** 바꿔요. 그라데이션·그림자·이모지 남발·형광색은 쓰지 않아요. 여백을 넉넉히, 글자 크기 단계는 적게.
+- **정렬·대칭**: 모든 글자와 입력값은 왼쪽 줄 하나에 맞춰요 (숫자 입력도 왼쪽, 단위만 오른쪽 끝). 같은 줄에 놓인 버튼·칩·통계 칸은 같은 너비·같은 높이·같은 스타일로 (`.btn-row`, `.chips.even`, `.stats`). 버튼이 여러 개면 대표 버튼 하나를 넓게 두고, 보조 버튼은 그 아래 같은 크기로 나란히 (`.actions` 안에 `.btn-primary.btn-block` + `.btn-row`). 한 줄에 서로 다른 스타일의 버튼을 섞지 않아요.
 - 모바일 먼저: 터치 영역은 44px 이상, 입력칸 글자는 16px(키트 기본), 가로로 넘치는 요소가 없게.
 - 숫자는 `Kit.won`, `Kit.num`, `Kit.pct`로 쉼표를 넣고, 금액 입력은 `<input data-money>` + `.affix`(단위 표시)로 해요.
 
