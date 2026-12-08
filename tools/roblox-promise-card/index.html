@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>우리 집 로블록스 약속 카드 — 시간·결제·채팅 규칙을 골라 인쇄용 카드로</title>
+    <meta name="description" content="아이와 로블록스 이용 규칙을 어떻게 정할지 막막한 부모를 위한 도구예요. 시간·결제·채팅 규칙을 고르면 인쇄하거나 이미지로 저장할 수 있는 약속 카드가 바로 만들어져요. (비공식 도구)" />
+    <meta property="og:title" content="우리 집 로블록스 약속 카드 — 시간·결제·채팅 규칙을 골라 인쇄용 카드로" />
+    <meta property="og:description" content="규칙을 고르면 약속 카드가 바로 만들어져요. 인쇄하거나 이미지로 저장하세요. 비공식 도구예요." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://commandtalk-test.vercel.app/kit/og.png" />
+    <meta name="theme-color" content="#0d8a67" />
+    <link rel="stylesheet" href="/kit/kit.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header no-print">
+        <div>
+          <h1>우리 집 로블록스 약속 카드</h1>
+          <p>규칙을 고르면 카드가 바로 만들어져요. 인쇄하거나 이미지로 저장하세요.</p>
+          <a class="btn btn-soft btn-sm only-narrow" href="#out" style="margin-top: 10px">카드 바로 보기 ↓</a>
+        </div>
+        <div class="app-actions">
+          <button class="btn btn-icon" type="button" data-theme-toggle aria-label="화면 모드">🌓</button>
+        </div>
+      </header>
+
+      <div class="notice info no-print" role="note">
+        <span>비공식 도구예요. Roblox와 관련이 없고, 로블록스 공식 서비스가 아니에요. 결제·채팅 같은 실제 설정은 로블록스 공식 부모 설정에서도 함께 확인하세요.</span>
+      </div>
+
+      <div class="layout">
+        <div class="inputs stack no-print">
+          <section class="card" aria-labelledby="t-preset">
+            <h2 class="card-title" id="t-preset">
+              우리 집 상황
+              <span class="row" style="gap: 4px">
+                <button class="btn btn-sm" type="button" id="reset">초기화</button>
+                <button class="btn btn-sm" type="button" id="example">예시 불러오기</button>
+              </span>
+            </h2>
+            <div class="presets" id="presets"></div>
+            <p class="hint" style="margin-top: 10px">누르면 아래 항목이 한꺼번에 채워져요. 모두 예시예요. 우리 집에 맞게 바꿔 주세요.</p>
+          </section>
+
+          <section class="card" aria-labelledby="t-time">
+            <h2 class="card-title" id="t-time">시간</h2>
+            <div class="field">
+              <span class="label" id="l-wk">평일 하루</span>
+              <div class="seg" data-seg="wk" role="radiogroup" aria-labelledby="l-wk"></div>
+              <div class="affix" data-when="wk=custom">
+                <input data-k="wkC" data-num data-money inputmode="numeric" placeholder="예: 45" autocomplete="off" aria-label="평일 하루 시간 직접 입력(분)" />
+                <span>분</span>
+              </div>
+            </div>
+            <div class="field">
+              <span class="label" id="l-we">주말 하루</span>
+              <div class="seg" data-seg="we" role="radiogroup" aria-labelledby="l-we"></div>
+              <div class="affix" data-when="we=custom">
+                <input data-k="weC" data-num data-money inputmode="numeric" placeholder="예: 150" autocomplete="off" aria-label="주말 하루 시간 직접 입력(분)" />
+                <span>분</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="when">언제 할 수 있나요?</label>
+              <select id="when" data-k="when" data-opts="when"></select>
+              <input type="text" data-k="whenT" maxlength="80" placeholder="예: 토요일 오후" data-when="when=custom" aria-label="시간대 직접 쓰기" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" data-k="end" />타이머가 울리면 바로 저장하고 끝내요</label>
+            </div>
+            <div class="field">
+              <label for="tb">시간을 어기면?</label>
+              <select id="tb" data-k="tb" data-opts="tb"></select>
+              <input type="text" data-k="tbT" maxlength="80" placeholder="예: 주말 한 번은 쉬어요" data-when="tb=custom" aria-label="시간 약속을 어겼을 때 직접 쓰기" autocomplete="off" />
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="t-pay">
+            <h2 class="card-title" id="t-pay">결제</h2>
+            <div class="field">
+              <span class="label" id="l-pay">결제 규칙</span>
+              <div class="seg" data-seg="pay" role="radiogroup" aria-labelledby="l-pay"></div>
+              <div class="affix" data-when="pay=limit">
+                <input data-k="limit" data-num data-money inputmode="numeric" placeholder="예: 10,000" autocomplete="off" aria-label="월 한도 금액" />
+                <span>원</span>
+              </div>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" data-k="gift" />선물카드·친구 부탁으로 하는 결제도 하지 않아요</label>
+              <label class="check"><input type="checkbox" data-k="showP" />결제하기 전에 꼭 부모에게 보여줘요</label>
+            </div>
+            <div class="field">
+              <label for="pb">약속 없이 결제하면?</label>
+              <select id="pb" data-k="pb" data-opts="pb"></select>
+              <input type="text" data-k="pbT" maxlength="80" placeholder="예: 용돈에서 함께 갚아요" data-when="pb=custom" aria-label="결제 약속을 어겼을 때 직접 쓰기" autocomplete="off" />
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="t-chat">
+            <h2 class="card-title" id="t-chat">채팅·친구</h2>
+            <div class="field">
+              <span class="label" id="l-chat">채팅은 어디까지?</span>
+              <div class="seg" data-seg="chat" role="radiogroup" aria-labelledby="l-chat"></div>
+            </div>
+            <div class="field">
+              <label for="stranger">모르는 사람이 친구 요청을 하면?</label>
+              <select id="stranger" data-k="stranger" data-opts="stranger"></select>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" data-k="personal" />이름·학교·주소·사진은 공유하지 않아요</label>
+              <label class="check"><input type="checkbox" data-k="tell" />불편한 일이 생기면 바로 말해요 (말해도 혼내지 않아요)</label>
+            </div>
+            <div class="field">
+              <label for="cb">채팅·친구 약속을 어기면?</label>
+              <select id="cb" data-k="cb" data-opts="cb"></select>
+              <input type="text" data-k="cbT" maxlength="80" placeholder="예: 이번 주말은 채팅을 쉬어요" data-when="cb=custom" aria-label="채팅 약속을 어겼을 때 직접 쓰기" autocomplete="off" />
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="t-deco">
+            <h2 class="card-title" id="t-deco">카드 꾸미기</h2>
+            <div class="field">
+              <label for="title">카드 제목</label>
+              <input type="text" id="title" data-k="title" maxlength="80" autocomplete="off" />
+              <span class="hint">제목에 이름을 쓰면 링크에도 들어가요.</span>
+            </div>
+            <div class="field">
+              <label for="name">아이 이름·별명 (선택)</label>
+              <input type="text" id="name" data-k="name" maxlength="80" placeholder="비워 두어도 괜찮아요" autocomplete="off" />
+              <span class="hint">이 기기 밖으로 보내지 않아요.</span>
+            </div>
+            <div class="field">
+              <span class="label" id="l-tone">카드 말투</span>
+              <div class="seg" data-seg="tone" role="radiogroup" aria-labelledby="l-tone"></div>
+            </div>
+            <div class="field">
+              <label for="date">약속한 날</label>
+              <input type="date" id="date" data-k="date" />
+            </div>
+            <div class="field">
+              <label for="review">다시 보는 날</label>
+              <input type="date" id="review" data-k="review" />
+              <div class="chips even" aria-label="다시 보는 날 빠르게 고르기">
+                <button class="chip" type="button" data-rd="14">2주 뒤</button>
+                <button class="chip" type="button" data-rm="1">한 달 뒤</button>
+                <button class="chip" type="button" data-rm="3">3개월 뒤</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="check"><input type="checkbox" data-k="sign" />서명 칸 넣기 (부모·아이)</label>
+              <label class="check"><input type="checkbox" data-k="kid" />아이와 함께 읽는 모드 (큰 글씨 + 이유 한 줄)</label>
+              <label class="check"><input type="checkbox" data-k="withName" />링크에 아이 이름도 담기 (기본은 담지 않아요)</label>
+            </div>
+          </section>
+        </div>
+
+        <div class="output" id="out">
+          <section class="result" aria-label="약속 카드 미리보기">
+            <div class="result-label no-print">미리보기 · 고르는 즉시 바뀌어요</div>
+            <div id="sheet" class="sheet"></div>
+            <div class="actions no-print" style="margin-top: 16px">
+              <button class="btn btn-primary btn-block" type="button" id="copy">텍스트로 복사</button>
+              <div class="btn-row">
+                <button class="btn btn-soft" type="button" id="link">링크 복사</button>
+                <button class="btn btn-soft" type="button" id="png">이미지로 저장</button>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-soft" type="button" id="print">인쇄</button>
+                <button class="btn btn-soft" type="button" id="save">이 기기에 저장</button>
+              </div>
+            </div>
+            <p class="hint no-print" style="margin-top: 10px">인쇄 창에서 ‘PDF로 저장’을 고르면 PDF 파일로도 저장돼요.</p>
+          </section>
+
+          <section class="card no-print" aria-labelledby="hist-title">
+            <h2 class="card-title" id="hist-title">
+              최근 카드 <small>이 기기에만 저장돼요 · 최대 5개</small>
+            </h2>
+            <ul class="list" id="history"></ul>
+            <details class="more" style="margin-top: 12px">
+              <summary>기록 옮기기·지우기</summary>
+              <div class="btn-row" style="margin-top: 10px">
+                <button class="btn btn-sm" type="button" id="export">내보내기</button>
+                <button class="btn btn-sm" type="button" id="import">가져오기</button>
+                <button class="btn btn-sm btn-ghost" type="button" id="clear">모두 지우기</button>
+              </div>
+              <p class="hint" style="margin-top: 8px">기기를 바꾸면 기록이 사라져요. 내보내기 파일로 옮길 수 있어요.</p>
+            </details>
+          </section>
+        </div>
+      </div>
+
+      <footer class="footer no-print">
+        비공식 도구예요. Roblox와 관련이 없고, 로블록스 공식 서비스가 아니에요.<br />
+        입력한 내용은 서버로 보내지 않고 이 기기에만 저장돼요. 카드는 참고용이에요.
+      </footer>
+    </main>
+    <script src="/kit/kit.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
