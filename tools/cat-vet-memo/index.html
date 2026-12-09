@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>고양이 병원 방문 증상 메모 — 체크만 하면 한 장짜리 메모 완성</title>
+    <meta name="description" content="증상·시작 시기·식사량·화장실 횟수를 체크하면 병원에서 바로 보여줄 한 장짜리 메모를 만들어 드려요. 입력한 내용은 이 기기 밖으로 나가지 않아요." />
+    <meta property="og:title" content="고양이 병원 방문 증상 메모 — 체크만 하면 한 장짜리 메모 완성" />
+    <meta property="og:description" content="증상·시작 시기·식사량·화장실 횟수를 체크하면 병원에서 보여줄 메모가 바로 만들어져요." />
+    <meta property="og:image" content="https://commandtalk-test.vercel.app/kit/og.png" />
+    <meta property="og:url" content="https://commandtalk-test.vercel.app/tools/cat-vet-memo/" />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="stylesheet" href="/kit/kit.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <div>
+          <h1>고양이 병원 방문 증상 메모</h1>
+          <p>증상을 체크하면 병원에서 보여줄 메모가 바로 만들어져요. 입력한 내용은 이 기기 밖으로 나가지 않아요.</p>
+        </div>
+        <div class="app-actions">
+          <button class="btn btn-icon" type="button" data-theme-toggle aria-label="화면 모드">🌓</button>
+        </div>
+      </header>
+
+      <section class="card" aria-labelledby="t-sym">
+        <h2 class="card-title" id="t-sym">
+          어떤 증상이 있나요?
+          <span class="row" style="gap: 4px">
+            <button class="btn btn-sm" type="button" id="reset">지우기</button>
+            <button class="btn btn-sm" type="button" id="example">예시로 채우기</button>
+          </span>
+        </h2>
+        <div class="field">
+          <span class="label">상황별로 한 번에 체크 <small class="muted">누른 뒤 고칠 수 있어요</small></span>
+          <div class="presets" id="presets"></div>
+        </div>
+        <div class="field">
+          <span class="label" id="sym-label">해당하는 증상을 모두 골라 주세요</span>
+          <div class="checks" data-multi="sym" role="group" aria-labelledby="sym-label"></div>
+        </div>
+        <div class="field">
+          <label for="f-other">그 밖의 증상 <small class="muted">(직접 입력)</small></label>
+          <input id="f-other" type="text" maxlength="100" autocomplete="off" placeholder="예: 높은 곳에 안 올라가요" />
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="t-when">
+        <h2 class="card-title" id="t-when">언제부터, 어떻게 변했나요?</h2>
+        <div class="field">
+          <span class="label" id="onset-label">시작 시기</span>
+          <div class="opts c3" data-opt="onset" role="group" aria-labelledby="onset-label"></div>
+          <div id="date-wrap" hidden style="margin-top: 10px">
+            <label for="f-date" class="label">시작한 날</label>
+            <input id="f-date" type="date" />
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="trend-label">증상 변화</span>
+          <div class="opts c2" data-opt="trend" role="group" aria-labelledby="trend-label"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="t-eat">
+        <h2 class="card-title" id="t-eat">식사와 물은 어때요?</h2>
+        <div class="field">
+          <span class="label" id="meal-label">식사량 <small class="muted">평소를 100%로 했을 때 (0%는 거의 안 먹음)</small></span>
+          <div class="opts c5" data-opt="meal" role="group" aria-labelledby="meal-label"></div>
+        </div>
+        <div class="field">
+          <span class="label" id="food-label">사료 종류</span>
+          <div class="opts c3" data-opt="food" role="group" aria-labelledby="food-label"></div>
+        </div>
+        <div class="field">
+          <span class="label" id="water-label">물 마시는 양</span>
+          <div class="opts c3" data-opt="water" role="group" aria-labelledby="water-label"></div>
+        </div>
+        <div class="field">
+          <span class="label" id="treat-label">간식</span>
+          <div class="opts c2" data-opt="treat" role="group" aria-labelledby="treat-label"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="t-wc">
+        <h2 class="card-title" id="t-wc">화장실은 어때요?</h2>
+        <div class="field">
+          <span class="label">하루 소변 횟수</span>
+          <div class="grid-2">
+            <div>
+              <label for="f-peeU" class="sublabel">평소</label>
+              <div class="stepper">
+                <button class="btn" type="button" data-step="peeU" data-dir="-1" aria-label="평소 소변 횟수 줄이기">−</button>
+                <input id="f-peeU" type="text" inputmode="numeric" autocomplete="off" placeholder="0" />
+                <button class="btn" type="button" data-step="peeU" data-dir="1" aria-label="평소 소변 횟수 늘리기">+</button>
+              </div>
+            </div>
+            <div>
+              <label for="f-pee" class="sublabel">요즘</label>
+              <div class="stepper">
+                <button class="btn" type="button" data-step="pee" data-dir="-1" aria-label="요즘 소변 횟수 줄이기">−</button>
+                <input id="f-pee" type="text" inputmode="numeric" autocomplete="off" placeholder="0" />
+                <button class="btn" type="button" data-step="pee" data-dir="1" aria-label="요즘 소변 횟수 늘리기">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="urine-label">소변 상태 <small class="muted">해당하면 체크</small></span>
+          <div class="checks" data-multi="urine" role="group" aria-labelledby="urine-label"></div>
+        </div>
+        <div class="field">
+          <span class="label">하루 대변 횟수</span>
+          <div class="grid-2">
+            <div>
+              <label for="f-pooU" class="sublabel">평소</label>
+              <div class="stepper">
+                <button class="btn" type="button" data-step="pooU" data-dir="-1" aria-label="평소 대변 횟수 줄이기">−</button>
+                <input id="f-pooU" type="text" inputmode="numeric" autocomplete="off" placeholder="0" />
+                <button class="btn" type="button" data-step="pooU" data-dir="1" aria-label="평소 대변 횟수 늘리기">+</button>
+              </div>
+            </div>
+            <div>
+              <label for="f-poo" class="sublabel">요즘</label>
+              <div class="stepper">
+                <button class="btn" type="button" data-step="poo" data-dir="-1" aria-label="요즘 대변 횟수 줄이기">−</button>
+                <input id="f-poo" type="text" inputmode="numeric" autocomplete="off" placeholder="0" />
+                <button class="btn" type="button" data-step="poo" data-dir="1" aria-label="요즘 대변 횟수 늘리기">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="stool-label">대변 상태</span>
+          <div class="opts c5" data-opt="stool" role="group" aria-labelledby="stool-label"></div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="t-ask">
+        <h2 class="card-title" id="t-ask">병원에 물어볼 것 <small>직접 적어 주세요</small></h2>
+        <div class="field">
+          <label for="f-ask">궁금한 점을 한 줄에 하나씩</label>
+          <textarea id="f-ask" rows="3" maxlength="400" placeholder="예: 언제부터 밥을 덜 먹는지 말씀드리고 싶어요"></textarea>
+          <span class="hint">비워 두면 메모에 손으로 적을 빈 줄이 3개 들어가요.</span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="t-cat">
+        <details class="more" id="info-box">
+          <summary id="t-cat">고양이 정보 <small class="muted">(선택)</small></summary>
+          <div class="stack" style="margin-top: 12px">
+            <div class="grid-2">
+              <div class="field">
+                <label for="f-name">이름</label>
+                <input id="f-name" type="text" maxlength="20" autocomplete="off" placeholder="예: 나비" />
+              </div>
+              <div class="field">
+                <label for="f-age">나이</label>
+                <input id="f-age" type="text" maxlength="20" autocomplete="off" placeholder="예: 7살" />
+              </div>
+            </div>
+            <div class="field">
+              <span class="label" id="sex-label">성별</span>
+              <div class="opts c2" data-opt="sex" role="group" aria-labelledby="sex-label"></div>
+            </div>
+            <div class="field">
+              <span class="label" id="neuter-label">중성화</span>
+              <div class="opts c2" data-opt="neuter" role="group" aria-labelledby="neuter-label"></div>
+            </div>
+            <div class="field">
+              <label for="f-weight">체중</label>
+              <div class="affix">
+                <input id="f-weight" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0" />
+                <span>kg</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-hist">기존 질환·복용약</label>
+              <textarea id="f-hist" rows="2" maxlength="300" placeholder="없으면 비워 두세요"></textarea>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-soft" type="button" id="profile-save">이 정보를 프로필로 저장</button>
+              <button class="btn btn-soft" type="button" id="profile-load" disabled>저장한 프로필 불러오기</button>
+            </div>
+            <span class="hint">프로필에는 이름·나이·체중·평소 횟수가 저장돼요. 다음에 열면 자동으로 채워져요 (이 기기에만 저장돼요).</span>
+          </div>
+        </details>
+      </section>
+
+      <div class="stack" id="notes" aria-live="polite"></div>
+
+      <section class="result" aria-live="polite">
+        <div class="result-label">병원에서 보여줄 한 줄 요약</div>
+        <div class="result-value sum" id="sum">증상을 체크해 보세요</div>
+        <div class="result-sub" id="sum-sub">체크하는 즉시 아래 메모가 바뀌어요</div>
+        <hr class="divider" />
+        <div class="stats">
+          <div class="stat"><div class="stat-label">식사량</div><div class="stat-value" id="st-meal">–</div></div>
+          <div class="stat"><div class="stat-label" id="st-pee-l">소변</div><div class="stat-value" id="st-pee">–</div></div>
+          <div class="stat"><div class="stat-label" id="st-poo-l">대변</div><div class="stat-value" id="st-poo">–</div></div>
+        </div>
+        <div class="actions" style="margin-top: 14px">
+          <button class="btn btn-primary btn-block" type="button" id="copy" disabled>메모 복사하기</button>
+          <div class="btn-row">
+            <button class="btn btn-soft" type="button" id="room" disabled>진료실 모드</button>
+            <button class="btn btn-soft" type="button" id="print" disabled>인쇄·PDF 저장</button>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-soft" type="button" id="share" disabled>링크 공유</button>
+            <button class="btn btn-soft" type="button" id="save" disabled>이 기기에 저장</button>
+          </div>
+        </div>
+        <p class="hint" style="margin-top: 10px">링크를 받은 사람은 메모 내용을 볼 수 있어요. 인쇄 화면에서 “PDF로 저장”을 고르면 파일로 받을 수 있어요.</p>
+      </section>
+
+      <section class="card print-target" aria-labelledby="t-memo">
+        <h2 class="card-title no-print" id="t-memo">메모 미리보기 <small>A4 한 장 분량</small></h2>
+        <div class="memo" id="memo"></div>
+      </section>
+
+      <section class="card" aria-labelledby="t-cmp">
+        <h2 class="card-title" id="t-cmp">지난 메모와 비교 <small>숫자 차이만 보여 드려요</small></h2>
+        <div class="field">
+          <label for="compare">비교할 메모</label>
+          <select id="compare"></select>
+          <span class="hint">고르면 위 메모 아래쪽에 비교표가 들어가요. 저장한 메모가 있어야 비교할 수 있어요.</span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="t-hist">
+        <h2 class="card-title" id="t-hist">저장한 방문 메모 <small>이 기기에만 저장돼요 · 최근 10개</small></h2>
+        <ul class="list" id="history"></ul>
+        <details class="more" style="margin-top: 12px">
+          <summary>기록 옮기기·지우기</summary>
+          <div class="btn-row" style="margin-top: 10px">
+            <button class="btn btn-sm" type="button" id="export">내보내기</button>
+            <button class="btn btn-sm" type="button" id="import">가져오기</button>
+            <button class="btn btn-sm btn-ghost" type="button" id="clear">전체 삭제</button>
+          </div>
+          <p class="hint" style="margin-top: 8px">저장한 메모·고양이 프로필은 서버로 보내지 않고 이 기기에만 있어요. 기기를 바꾸면 사라지니 내보내기 파일로 옮겨 주세요. 전체 삭제는 메모·프로필·쓰던 입력을 모두 지워요.</p>
+        </details>
+      </section>
+
+      <footer class="footer">진단이 아닌 보호자 기록용 도구예요. 체크한 내용을 정리해서 보여 드릴 뿐, 병명이나 치료·약을 알려 드리지 않아요.</footer>
+    </main>
+
+    <div class="room" id="room-layer" role="dialog" aria-modal="true" aria-label="진료실 모드" hidden>
+      <div class="room-bar">
+        <button class="btn btn-primary" type="button" id="room-close">닫기</button>
+      </div>
+      <div class="memo big" id="room-memo"></div>
+    </div>
+
+    <script src="/kit/kit.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
